@@ -1,3 +1,5 @@
+import re
+
 from fastapi.testclient import TestClient
 
 from api.index import app
@@ -41,6 +43,9 @@ def test_http_endpoint():
     assert c.get("/jobs", params={"city": "Nowhere"}).json() == []
 
 
-def test_cors_allows_any_frontend():
-    r = TestClient(app).get("/jobs", headers={"Origin": "https://example.com"})
-    assert r.headers["access-control-allow-origin"] == "*"
+def test_home_page_served():
+    c = TestClient(app)
+    r = c.get("/")
+    assert r.status_code == 200 and '<div id="root">' in r.text
+    for asset in re.findall(r'(?:src|href)="(/static/[^"]+)"', r.text):
+        assert c.get(asset).status_code == 200

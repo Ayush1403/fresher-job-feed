@@ -2,3 +2,7 @@
 __pycache__/
 .pytest_cache/
 .vercel/
+
+.vercel
+.env*
+frontend/node_modules/
