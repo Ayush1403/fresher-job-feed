@@ -5,26 +5,24 @@ Run locally:  uvicorn api.index:app --reload
 from pathlib import Path
 
 from fastapi import FastAPI, Query
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi.middleware.cors import CORSMiddleware
 
 from jobfeed.feed import load, search
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "jobs.json"
-WEB = ROOT / "web"
 JOBS = load(str(DATA))  # 325 posts, small enough to keep in memory
 
 app = FastAPI(title="Fresher job feed")
 
 
-app.mount("/static", StaticFiles(directory=WEB), name="static")
+# Read-only public data, so any frontend (any domain) may call it.
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET"])
 
 
-@app.get("/", include_in_schema=False)
+@app.get("/")
 def home():
-    """Mobile-first page (Growthfern theme) that calls /jobs."""
-    return FileResponse(WEB / "index.html")
+    return {"try": "/jobs?city=Pune&q=analyst", "params": ["city", "q", "fresher_only (default true)"]}
 
 
 @app.get("/jobs")

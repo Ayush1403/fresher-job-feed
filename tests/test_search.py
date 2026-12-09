@@ -41,8 +41,6 @@ def test_http_endpoint():
     assert c.get("/jobs", params={"city": "Nowhere"}).json() == []
 
 
-def test_home_page_served():
-    c = TestClient(app)
-    r = c.get("/")
-    assert r.status_code == 200 and "fetch(\"/jobs?" in r.text
-    assert c.get("/static/growthfern-favicon.svg").status_code == 200
+def test_cors_allows_any_frontend():
+    r = TestClient(app).get("/jobs", headers={"Origin": "https://example.com"})
+    assert r.headers["access-control-allow-origin"] == "*"
